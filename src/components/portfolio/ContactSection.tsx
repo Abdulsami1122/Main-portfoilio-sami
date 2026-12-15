@@ -14,6 +14,7 @@ import {
   MessageSquare
 } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { Reveal } from "./Reveal";
 
 export const ContactSection: React.FC = () => {
   const { t } = useLanguage();
@@ -76,9 +77,10 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section className="space-y-8">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="pb-6 border-b border-border">
+      <Reveal>
+      <div className="pb-6 border-b border-border text-center sm:text-left">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
           <MessageSquare className="w-3.5 h-3.5" />
           <span>Get In Touch</span>
@@ -86,14 +88,16 @@ export const ContactSection: React.FC = () => {
         <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
           {t("contact.title")}
         </h2>
-        <p className="text-muted-foreground text-sm max-w-xl mt-2">
+        <p className="text-muted-foreground text-sm max-w-xl mt-2 mx-auto sm:mx-0">
           Have an upcoming project, role opening, or question? Send a message and I will get back to you promptly.
         </p>
       </div>
+      </Reveal>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
         {/* Form Card */}
-        <div className="lg:col-span-8 bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-xs">
+        <Reveal direction="right" className="lg:col-span-8">
+        <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xs">
           <form onSubmit={handleSubmit} className="space-y-5">
             {submitted && (
               <motion.div
@@ -193,14 +197,16 @@ export const ContactSection: React.FC = () => {
             </div>
           </form>
         </div>
+        </Reveal>
 
         {/* Channels Information Card */}
-        <div className="lg:col-span-4 bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+        <Reveal direction="left" delay={0.1} className="lg:col-span-4">
+        <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xs space-y-5">
           <h3 className="text-lg font-bold text-foreground">
             Direct Reach & Socials
           </h3>
 
-          <div className="space-y-3 text-xs sm:text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 text-xs sm:text-sm">
             <a
               href="mailto:samij7141@gmail.com"
               className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-muted/60 hover:bg-primary/10 hover:text-primary transition-all group"
@@ -266,7 +272,8 @@ export const ContactSection: React.FC = () => {
             </a>
           </div>
         </div>
+        </Reveal>
       </div>
-    </section>
+    </div>
   );
 };

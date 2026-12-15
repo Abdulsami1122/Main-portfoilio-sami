@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 
 const workData = [
   {
+    image: "/images/work/gathering-hall.png",
+    title: "Chamkani Gathering Hall — Management System",
+    client: "Built at Softemblems — hall booking & event management SaaS (Next.js 16, Supabase)",
+    slug: "https://gathering-hall-1cdj.vercel.app/login",
+  },
+  {
     image: "/images/work/pos.png",
     title: "POS System (PERN)",
     client:
       "Double-entry accounting, inventory, warehouses & international clients",
-    slug: "https://sa.wiserconsulting.info/login",
+    slug: "https://pos.wiserconsulting.info/login",
   },
   {
     image: "/images/work/gultraders1.png",

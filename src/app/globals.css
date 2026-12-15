@@ -78,6 +78,174 @@ body {
   animation: float 6s ease-in-out infinite;
 }
 
+.animate-float-slow {
+  animation: float 10s ease-in-out infinite reverse;
+}
+
+/* ---------- Landing page section bands ----------
+   Each section redefines --primary so buttons, badges, icons and
+   progress bars inside it pick up that section's accent colour. */
+.section-band {
+  background-color: var(--band-bg);
+  border-top: 1px solid var(--band-line);
+}
+
+.section-band:first-of-type {
+  border-top: 0;
+}
+
+.tone-sky {
+  --band-bg: #eef6ff;
+  --band-line: #dbeafe;
+  --band-blob: #bae6fd;
+  --primary: #0369a1;
+  --primary-foreground: #ffffff;
+}
+.tone-violet {
+  --band-bg: #f5f3ff;
+  --band-line: #ede9fe;
+  --band-blob: #ddd6fe;
+  --primary: #6d28d9;
+  --primary-foreground: #ffffff;
+}
+.tone-emerald {
+  --band-bg: #ecfdf5;
+  --band-line: #d1fae5;
+  --band-blob: #a7f3d0;
+  --primary: #047857;
+  --primary-foreground: #ffffff;
+}
+.tone-amber {
+  --band-bg: #fffbeb;
+  --band-line: #fef3c7;
+  --band-blob: #fde68a;
+  --primary: #b45309;
+  --primary-foreground: #ffffff;
+}
+.tone-rose {
+  --band-bg: #fff1f2;
+  --band-line: #ffe4e6;
+  --band-blob: #fecdd3;
+  --primary: #be123c;
+  --primary-foreground: #ffffff;
+}
+
+.dark .tone-sky {
+  --band-bg: #161e27;
+  --band-line: #1f2b38;
+  --band-blob: #0c4a6e;
+  --primary: #7dd3fc;
+  --primary-foreground: #0c1a24;
+}
+.dark .tone-violet {
+  --band-bg: #1c1a27;
+  --band-line: #2a2540;
+  --band-blob: #4c1d95;
+  --primary: #c4b5fd;
+  --primary-foreground: #1a1430;
+}
+.dark .tone-emerald {
+  --band-bg: #15211d;
+  --band-line: #1d3129;
+  --band-blob: #064e3b;
+  --primary: #6ee7b7;
+  --primary-foreground: #082019;
+}
+.dark .tone-amber {
+  --band-bg: #231f18;
+  --band-line: #352d1f;
+  --band-blob: #78350f;
+  --primary: #fcd34d;
+  --primary-foreground: #261a05;
+}
+.dark .tone-rose {
+  --band-bg: #251a1d;
+  --band-line: #3a242a;
+  --band-blob: #881337;
+  --primary: #fda4af;
+  --primary-foreground: #2a0d14;
+}
+
+.band-blob {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--band-blob);
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+.dark .band-blob {
+  opacity: 0.3;
+}
+.band-blob-a {
+  width: 22rem;
+  height: 22rem;
+  top: -6rem;
+  right: -6rem;
+}
+.band-blob-b {
+  width: 18rem;
+  height: 18rem;
+  bottom: -6rem;
+  left: -6rem;
+}
+@media (max-width: 640px) {
+  .band-blob-a { width: 14rem; height: 14rem; }
+  .band-blob-b { width: 12rem; height: 12rem; }
+}
+
+/* Lift cards slightly on hover (pointer devices only) */
+@media (hover: hover) {
+  .hover-lift {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -12px color-mix(in oklab, var(--primary) 35%, transparent);
+    border-color: color-mix(in oklab, var(--primary) 40%, transparent);
+  }
+}
+
+/* Infinite marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+.marquee-wrap:hover .animate-marquee {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* Shimmer sweep for progress bars */
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+.animate-shimmer {
+  animation: shimmer 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-slow,
+  .animate-marquee,
+  .animate-shimmer,
+  .animate-morph,
+  .animate-spin-slow,
+  .wave {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 @keyframes profile-morph {
   0% {
     border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;

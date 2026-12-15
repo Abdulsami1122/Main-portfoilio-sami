@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -12,7 +13,8 @@ import {
   CheckCircle2, 
   Sparkles, 
   Layers,
-  ArrowUpRight
+  ArrowUpRight,
+  Github
 } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
 
@@ -20,6 +22,24 @@ export const ProjectsCarousel: React.FC = () => {
   const { t } = useLanguage();
 
   const projects = [
+    {
+      id: "0",
+      title: "Chamkani Gathering Hall — Management System",
+      category: "Hall Booking & Event Management SaaS · Latest Work",
+      stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "PostgreSQL", "TanStack Query", "Tailwind CSS"],
+      client: "Built at Softemblems — multi-hall banquet & event booking platform",
+      description: "A full-stack SaaS platform for banquet and gathering halls to manage halls, reservations, customer bookings, and payments from one portal — with a separate super-admin console for hall owners, subscription plans, and a 7-day free trial onboarding flow.",
+      features: [
+        "Interactive booking calendar with clash-free reservations",
+        "Halls, customers, payments & PDF reports dashboard",
+        "Super-admin console for owners, access control & plans",
+        "Supabase Auth, Row-Level Security & route-guard middleware"
+      ],
+      image: "/images/work/gathering-hall.png",
+      slug: "https://gathering-hall-1cdj.vercel.app/login",
+      repo: "https://github.com/Abdulsami1122/Gathering-Hall",
+      status: "Production Live",
+    },
     {
       id: "1",
       title: "POS System (PERN Stack)",
@@ -34,7 +54,7 @@ export const ProjectsCarousel: React.FC = () => {
         "Role-based access control (RBAC) and audit logging"
       ],
       image: "/images/work/pos.png",
-      slug: "https://sa.wiserconsulting.info/login",
+      slug: "https://pos.wiserconsulting.info/login",
       status: "Production Live",
     },
     {
@@ -94,14 +114,16 @@ export const ProjectsCarousel: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(true);
 
   const currentProject = projects[currentIndex];
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(carouselRef, { amount: 0.3 });
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !inView) return;
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % projects.length);
     }, 5500);
     return () => clearInterval(interval);
-  }, [isPlaying, projects.length]);
+  }, [isPlaying, inView, projects.length, currentIndex]);
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev + 1) % projects.length);
@@ -112,9 +134,10 @@ export const ProjectsCarousel: React.FC = () => {
   };
 
   return (
-    <section className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 pb-6 border-b border-border">
+      <Reveal>
+      <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 pb-6 border-b border-border text-center sm:text-left">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
             <Layers className="w-3.5 h-3.5" />
@@ -164,9 +187,11 @@ export const ProjectsCarousel: React.FC = () => {
           </div>
         </div>
       </div>
+      </Reveal>
 
       {/* Main Interactive Carousel Display */}
-      <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-sm overflow-hidden">
+      <Reveal scale delay={0.05}>
+      <div ref={carouselRef} className="bg-card border border-border rounded-3xl p-4 sm:p-8 shadow-sm overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentProject.id}
@@ -174,7 +199,14 @@ export const ProjectsCarousel: React.FC = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.2}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -60) handleNext();
+              else if (info.offset.x > 60) handlePrev();
+            }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center touch-pan-y"
           >
             {/* Left: Project Image with Hover Overlay */}
             <div className="lg:col-span-7 space-y-4">
@@ -255,16 +287,31 @@ export const ProjectsCarousel: React.FC = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-3 pt-2">
-                <a
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
+                <motion.a
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.95 }}
                   href={currentProject.slug}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 px-5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-transform active:scale-95 cursor-pointer"
+                  className="flex-1 min-w-[140px] py-3 px-5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs cursor-pointer"
                 >
                   <span>Launch Live Site</span>
                   <ExternalLink className="w-4 h-4" />
-                </a>
+                </motion.a>
+                {currentProject.repo && (
+                  <motion.a
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.95 }}
+                    href={currentProject.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-3 px-4 bg-card hover:bg-muted text-foreground border border-border rounded-xl font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Github className="w-4 h-4" />
+                    <span>Source</span>
+                  </motion.a>
+                )}
                 <button
                   onClick={handleNext}
                   className="py-3 px-4 bg-muted hover:bg-muted/80 text-foreground rounded-xl font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -277,21 +324,32 @@ export const ProjectsCarousel: React.FC = () => {
           </motion.div>
         </AnimatePresence>
       </div>
+      </Reveal>
 
       {/* Projects Thumbnail Navigator */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <Stagger className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3" stagger={0.07}>
         {projects.map((p, idx) => {
           const isActive = currentIndex === idx;
           return (
+            <StaggerItem key={p.id}>
             <button
-              key={p.id}
               onClick={() => setCurrentIndex(idx)}
-              className={`p-3 rounded-2xl text-left border transition-all cursor-pointer flex items-center gap-3 ${
+              className={`hover-lift relative w-full p-2.5 sm:p-3 rounded-2xl text-left border transition-all cursor-pointer flex items-center gap-2.5 sm:gap-3 ${
                 isActive
                   ? "bg-card border-primary ring-2 ring-primary/20 shadow-xs"
                   : "bg-card/60 hover:bg-card border-border text-muted-foreground"
               }`}
             >
+              {idx === 0 && (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [1, 1.12, 1] }}
+                  transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.2 }}
+                  className="absolute -top-2 -right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wider shadow-sm"
+                >
+                  New
+                </motion.span>
+              )}
               <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-border">
                 <Image src={p.image} alt={p.title} fill className="object-cover" />
               </div>
@@ -304,9 +362,10 @@ export const ProjectsCarousel: React.FC = () => {
                 </div>
               </div>
             </button>
+            </StaggerItem>
           );
         })}
-      </div>
-    </section>
+      </Stagger>
+    </div>
   );
 };

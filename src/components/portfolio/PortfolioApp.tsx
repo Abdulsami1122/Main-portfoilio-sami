@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from "framer-motion";
+import { ArrowUp } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { OverviewSection } from "./OverviewSection";
 import { ProjectsCarousel } from "./ProjectsCarousel";
@@ -11,114 +12,134 @@ import { ContactSection } from "./ContactSection";
 import Footer from "@/app/components/layout/footer";
 import { SectionTab } from "./types";
 
+const SECTIONS: SectionTab[] = ["overview", "projects", "skills", "experience", "contact"];
+
+/** Each section gets its own soft background band + accent tone (see globals.css). */
+const SECTION_TONE: Record<SectionTab, string> = {
+  overview: "tone-sky",
+  projects: "tone-violet",
+  skills: "tone-emerald",
+  experience: "tone-amber",
+  contact: "tone-rose",
+};
+
+const SectionBand: React.FC<{
+  id: SectionTab;
+  children: React.ReactNode;
+  first?: boolean;
+}> = ({ id, children, first }) => (
+  <section
+    id={`section-${id}`}
+    aria-label={id}
+    className={`section-band ${SECTION_TONE[id]} relative overflow-hidden scroll-mt-14 ${
+      first ? "pt-20 sm:pt-28 pb-14 sm:pb-20" : "py-14 sm:py-20 lg:py-24"
+    }`}
+  >
+    {/* Decorative floating blobs */}
+    <div aria-hidden className="band-blob band-blob-a animate-float" />
+    <div aria-hidden className="band-blob band-blob-b animate-float-slow" />
+    <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">{children}</div>
+  </section>
+);
+
 export const PortfolioApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<SectionTab>("overview");
-  const [viewMode, setViewMode] = useState<"tabbed" | "continuous">("tabbed");
+  const [showTop, setShowTop] = useState(false);
 
-  const scrollToSection = (tab: SectionTab) => {
-    const el = document.getElementById(`section-${tab}`);
-    if (el) {
-      const yOffset = -100;
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: "smooth" });
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 25, mass: 0.3 });
+
+  const scrollToSection = useCallback((tab: SectionTab) => {
+    if (tab === "overview") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
-  };
+    document.getElementById(`section-${tab}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const handleSelectTab = (tab: SectionTab) => {
     setActiveTab(tab);
-    if (viewMode === "continuous") {
-      scrollToSection(tab);
-    }
+    scrollToSection(tab);
   };
 
-  // Track active section on scroll in continuous mode
+  // Scroll-spy: highlight the section that crosses the middle of the viewport
   useEffect(() => {
-    if (viewMode !== "continuous") return;
-
-    const sections: SectionTab[] = ["overview", "projects", "skills", "experience", "contact"];
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 160;
-      for (const section of sections) {
-        const el = document.getElementById(`section-${section}`);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveTab(section);
-            break;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveTab(entry.target.id.replace("section-", "") as SectionTab);
           }
-        }
-      }
-    };
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    SECTIONS.forEach((s) => {
+      const el = document.getElementById(`section-${s}`);
+      if (el) observer.observe(el);
+    });
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [viewMode]);
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans transition-colors selection:bg-primary/20 flex flex-col">
-      {/* 1. Modern Top Navbar with Navigation Tabs & View All Toggle */}
-      <Navbar
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        viewMode={viewMode}
-        onToggleViewMode={setViewMode}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/20 flex flex-col overflow-x-clip">
+        {/* Scroll progress bar */}
+        <motion.div
+          aria-hidden
+          style={{ scaleX: progress }}
+          className="fixed top-0 left-0 right-0 h-[3px] z-[60] origin-left bg-gradient-to-r from-sky-500 via-violet-500 via-50% to-rose-500"
+        />
 
-      {/* 2. Main Content Container */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 pt-18 sm:pt-28 pb-16">
-        {/* Tabbed View vs Continuous View */}
-        {viewMode === "tabbed" ? (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
+        <Navbar activeTab={activeTab} onSelectTab={handleSelectTab} />
+
+        <main className="flex-1 w-full">
+          <SectionBand id="overview" first>
+            <OverviewSection
+              onNavigateToProjects={() => scrollToSection("projects")}
+              onNavigateToContact={() => scrollToSection("contact")}
+            />
+          </SectionBand>
+          <SectionBand id="projects">
+            <ProjectsCarousel />
+          </SectionBand>
+          <SectionBand id="skills">
+            <SkillsProficiency />
+          </SectionBand>
+          <SectionBand id="experience">
+            <ExperienceSection />
+          </SectionBand>
+          <SectionBand id="contact">
+            <ContactSection />
+          </SectionBand>
+        </main>
+
+        <Footer />
+
+        {/* Back to top */}
+        <AnimatePresence>
+          {showTop && (
+            <motion.button
+              initial={{ opacity: 0, scale: 0.6, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.6, y: 20 }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => scrollToSection("overview")}
+              aria-label="Back to top"
+              className="fixed bottom-20 right-5 sm:bottom-24 sm:right-8 z-40 p-2.5 sm:p-3 rounded-full bg-background/90 backdrop-blur text-foreground border border-border shadow-lg cursor-pointer"
             >
-              {activeTab === "overview" && (
-                <OverviewSection
-                  onNavigateToProjects={() => setActiveTab("projects")}
-                  onNavigateToContact={() => setActiveTab("contact")}
-                />
-              )}
-              {activeTab === "projects" && <ProjectsCarousel />}
-              {activeTab === "skills" && <SkillsProficiency />}
-              {activeTab === "experience" && <ExperienceSection />}
-              {activeTab === "contact" && <ContactSection />}
-            </motion.div>
-          </AnimatePresence>
-        ) : (
-          <div className="space-y-16">
-            <div id="section-overview">
-              <OverviewSection
-                onNavigateToProjects={() => scrollToSection("projects")}
-                onNavigateToContact={() => scrollToSection("contact")}
-              />
-            </div>
-            <div className="border-t border-border" />
-            <div id="section-projects">
-              <ProjectsCarousel />
-            </div>
-            <div className="border-t border-border" />
-            <div id="section-skills">
-              <SkillsProficiency />
-            </div>
-            <div className="border-t border-border" />
-            <div id="section-experience">
-              <ExperienceSection />
-            </div>
-            <div className="border-t border-border" />
-            <div id="section-contact">
-              <ContactSection />
-            </div>
-          </div>
-        )}
-      </main>
-
-      {/* 3. Clean Professional Footer */}
-      <Footer />
-    </div>
+              <ArrowUp className="w-4 h-4" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 };

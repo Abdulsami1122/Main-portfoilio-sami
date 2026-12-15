@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useInView, animate } from "framer-motion";
+import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { 
   Atom, 
   Server, 
@@ -33,23 +34,23 @@ interface SkillItem {
   color: string;
 }
 
-// Animated Percentage Counter Component
+// Animated percentage counter — starts when scrolled into view
 const AnimatedCounter: React.FC<{ target: number }> = ({ target }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    let start = 0;
-    const duration = 1200; // ms
-    const stepTime = Math.abs(Math.floor(duration / target));
-    const timer = setInterval(() => {
-      start += 1;
-      setCount(start);
-      if (start >= target) clearInterval(timer);
-    }, stepTime);
-    return () => clearInterval(timer);
-  }, [target]);
+    if (!inView) return;
+    const controls = animate(0, target, {
+      duration: 1.2,
+      ease: "easeOut",
+      onUpdate: (v) => setCount(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, target]);
 
-  return <span>{count}%</span>;
+  return <span ref={ref}>{count}%</span>;
 };
 
 export const SkillsProficiency: React.FC = () => {
@@ -199,9 +200,10 @@ export const SkillsProficiency: React.FC = () => {
     : skills.filter((s) => s.category.toLowerCase() === activeCategory.toLowerCase());
 
   return (
-    <section className="space-y-10">
+    <div className="space-y-8 sm:space-y-10">
       {/* Header & Category Filters */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border">
+      <Reveal>
+      <div className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6 pb-6 border-b border-border text-center md:text-left">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
             <Zap className="w-3.5 h-3.5" />
@@ -216,14 +218,14 @@ export const SkillsProficiency: React.FC = () => {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-muted/60 dark:bg-muted/40 rounded-xl border border-border">
+        <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 p-1 bg-card/70 dark:bg-muted/40 rounded-xl border border-border max-w-full">
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
             return (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`relative px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                   isActive
                     ? "text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/50"
@@ -242,8 +244,10 @@ export const SkillsProficiency: React.FC = () => {
           })}
         </div>
       </div>
+      </Reveal>
 
       {/* Animated Marquee / Tech Strip */}
+      <Reveal delay={0.05}>
       <div className="rounded-2xl bg-card border border-border p-4 shadow-xs overflow-hidden">
         <div className="text-xs font-semibold text-muted-foreground mb-3 flex items-center justify-between">
           <span className="flex items-center gap-2">
@@ -253,33 +257,37 @@ export const SkillsProficiency: React.FC = () => {
           <span className="text-[11px] text-primary font-medium">Continuous Production Stack</span>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto no-scrollbar py-1">
-          {marqueeTechnologies.map((tech, idx) => (
-            <motion.div
-              key={idx}
-              whileHover={{ scale: 1.05 }}
-              className="px-4 py-2 rounded-xl bg-muted/50 hover:bg-muted border border-border/80 text-foreground text-xs font-semibold shrink-0 flex items-center gap-2.5 transition-all cursor-default shadow-2xs"
-            >
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span>{tech}</span>
-            </motion.div>
-          ))}
+        <div className="marquee-wrap marquee-mask overflow-hidden py-1">
+          <div className="animate-marquee flex w-max gap-3">
+            {[...marqueeTechnologies, ...marqueeTechnologies].map((tech, idx) => (
+              <div
+                key={idx}
+                aria-hidden={idx >= marqueeTechnologies.length}
+                className="px-4 py-2 rounded-xl bg-muted/50 hover:bg-primary/10 hover:text-primary border border-border/80 text-foreground text-xs font-semibold shrink-0 flex items-center gap-2.5 transition-colors cursor-default shadow-2xs"
+              >
+                <span className="w-2 h-2 rounded-full bg-primary" />
+                <span>{tech}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
+      </Reveal>
 
       {/* Animated Skills Proficiency Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         <AnimatePresence mode="popLayout">
           {filteredSkills.map((skill, index) => (
             <motion.div
               key={skill.id}
               layout
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              className="group bg-card hover:bg-card/90 border border-border hover:border-primary/40 rounded-2xl p-5 shadow-xs transition-all space-y-4"
+              transition={{ duration: 0.45, delay: (index % 2) * 0.08, ease: [0.16, 1, 0.3, 1] }}
             >
+            <div className="group hover-lift h-full bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
               {/* Skill Top Bar */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -287,7 +295,7 @@ export const SkillsProficiency: React.FC = () => {
                     {skill.icon}
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-foreground leading-snug">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug">
                       {skill.name}
                     </h3>
                     <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
@@ -319,10 +327,10 @@ export const SkillsProficiency: React.FC = () => {
                     whileInView={{ width: `${skill.percentage}%` }}
                     viewport={{ once: true }}
                     transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-                    className={`h-full bg-gradient-to-r ${skill.color} rounded-full relative`}
+                    className={`h-full bg-gradient-to-r ${skill.color} rounded-full relative overflow-hidden`}
                   >
-                    {/* Glowing head pulse */}
-                    <span className="absolute right-0 top-0 bottom-0 w-2 bg-white/70 rounded-full animate-pulse" />
+                    {/* Shimmer sweep */}
+                    <span className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shimmer" />
                   </motion.div>
                 </div>
                 <div className="flex justify-between text-[11px] text-muted-foreground font-mono">
@@ -333,7 +341,7 @@ export const SkillsProficiency: React.FC = () => {
               </div>
 
               {/* Highlights checklist */}
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/60">
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 pt-3 border-t border-border/60">
                 {skill.highlights.map((item, i) => (
                   <div key={i} className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -341,6 +349,7 @@ export const SkillsProficiency: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -348,7 +357,7 @@ export const SkillsProficiency: React.FC = () => {
 
       {/* Education Credentials Section */}
       <div className="pt-6 space-y-6">
-        <div className="flex items-center gap-3">
+        <Reveal className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
             <GraduationCap className="w-5 h-5" />
           </div>
@@ -360,17 +369,12 @@ export const SkillsProficiency: React.FC = () => {
               Formal computer science foundations in algorithms, databases, and engineering principles.
             </p>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {educationRecords.map((edu, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl p-5 shadow-xs space-y-3"
-            >
+            <StaggerItem key={idx}>
+            <div className="hover-lift h-full bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-muted text-foreground">
@@ -392,10 +396,11 @@ export const SkillsProficiency: React.FC = () => {
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {edu.description}
               </p>
-            </motion.div>
+            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
-    </section>
+    </div>
   );
 };

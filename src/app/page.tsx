@@ -30,7 +30,8 @@ const page = () => {
         }`}
         style={{ willChange: "opacity" }}
       >
-        <PortfolioApp />
+        {/* Remount on open so entrance animations play once the door is gone */}
+        <PortfolioApp key={isPortfolioOpen ? "open" : "closed"} />
       </div>
     </>
   );

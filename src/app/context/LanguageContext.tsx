@@ -47,6 +47,9 @@ export const dictionaries = {
     "exp.2.desc": "Developed a full-stack MERN e-commerce website with responsive UI/UX, featuring both admin and user panels, optimized for business operations.",
     "exp.3.title": "Wiser Consulting Website (MERN & Next.js)",
     "exp.3.desc": "Developed a comprehensive visa assessment and consulting website for Wiser Consulting to assist clients with visa documentation.",
+    "exp.4.title": "Full-Stack Developer — Gathering Hall Management System",
+    "exp.4.desc": "At Softemblems, built Chamkani Gathering Hall — a multi-tenant SaaS platform for banquet and event halls using Next.js 16, React 19, TypeScript and Supabase (PostgreSQL). Delivered an interactive booking calendar, hall, customer and payment management, PDF reports, a super-admin console for hall owners and plans, Row-Level Security, and a 7-day free-trial onboarding flow.",
+    "exp.type.saas": "SaaS Product Development",
     "exp.type.fullstack": "Full-Stack Development",
     "exp.type.ecommerce": "E-commerce Development",
 
@@ -97,6 +100,9 @@ export const dictionaries = {
     "exp.2.desc": "تطوير موقع تجارة إلكترونية كامل باستخدام MERN مع واجهة مستخدم مستجيبة، يتميز بلوحات تحكم للمسؤول والمستخدم.",
     "exp.3.title": "موقع Wiser Consulting (MERN & Next.js)",
     "exp.3.desc": "تطوير موقع شامل لتقييم التأشيرات والاستشارات لمساعدة العملاء في توثيق التأشيرات وعمليات الهجرة العالمية.",
+    "exp.4.title": "مطور Full-Stack — نظام إدارة قاعات المناسبات",
+    "exp.4.desc": "في Softemblems، قمت ببناء منصة Chamkani Gathering Hall — نظام SaaS لإدارة قاعات الحفلات والمناسبات باستخدام Next.js 16 و React 19 و TypeScript و Supabase (PostgreSQL)، يشمل تقويم الحجوزات وإدارة القاعات والعملاء والمدفوعات والتقارير ولوحة تحكم للمشرف العام وتجربة مجانية لمدة 7 أيام.",
+    "exp.type.saas": "تطوير منتجات SaaS",
     "exp.type.fullstack": "تطوير شامل",
     "exp.type.ecommerce": "تطوير التجارة الإلكترونية",
 
@@ -147,6 +153,9 @@ export const dictionaries = {
     "exp.2.desc": "ایک مکمل MERN ای کامرس ویب سائٹ تیار کی جس میں ایڈمن اور یوزر پینلز شامل ہیں، جو کاروباری ضروریات کے مطابق بنائی گئی ہے۔",
     "exp.3.title": "Wiser Consulting ویب سائٹ (MERN & Next.js)",
     "exp.3.desc": "ایک مکمل ویزا اسیسمنٹ اور کنسلٹنگ ویب سائٹ تیار کی جو کلائنٹس کو ویزا دستاویزات اور امیگریشن کے عمل میں مدد فراہم کرتی ہے۔",
+    "exp.4.title": "فل اسٹیک ڈیولپر — گیدرنگ ہال مینجمنٹ سسٹم",
+    "exp.4.desc": "Softemblems میں Chamkani Gathering Hall تیار کیا — شادی ہالز اور ایونٹ ہالز کے لیے ایک SaaS پلیٹ فارم جو Next.js 16، React 19، TypeScript اور Supabase (PostgreSQL) سے بنایا گیا۔ اس میں بکنگ کیلنڈر، ہالز، کسٹمرز اور پیمنٹس مینجمنٹ، رپورٹس، سپر ایڈمن پینل اور 7 دن کا فری ٹرائل شامل ہے۔",
+    "exp.type.saas": "SaaS پروڈکٹ ڈیولپمنٹ",
     "exp.type.fullstack": "فل اسٹیک ڈیولپمنٹ",
     "exp.type.ecommerce": "ای کامرس ڈیولپمنٹ",
 
