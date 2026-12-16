@@ -91,6 +91,30 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
     "Next.js 15 Full-Stack",
   ];
 
+  // Official brand marks & colours
+  const socials = [
+    {
+      label: "GitHub",
+      href: "https://github.com/Abdulsami1122",
+      className: "bg-[#181717] text-white dark:bg-white dark:text-[#181717] shadow-[0_6px_16px_-6px_rgba(24,23,23,0.6)]",
+      icon: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" aria-hidden>
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+        </svg>
+      ),
+    },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/abdul-sami-304a162b1/",
+      className: "bg-[#0A66C2] text-white shadow-[0_6px_16px_-6px_rgba(10,102,194,0.7)]",
+      icon: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" aria-hidden>
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+        </svg>
+      ),
+    },
+  ];
+
   const languages = [
     { name: "English", level: "Professional" },
     { name: "Urdu", level: "Native" },
@@ -98,13 +122,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4 sm:space-y-5">
       {/* 1. Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-card/80 backdrop-blur border border-border p-5 xs:p-6 sm:p-10 lg:p-12 shadow-sm">
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center lg:items-start">
+      <div className="relative overflow-hidden rounded-3xl bg-card/80 backdrop-blur border border-border p-5 sm:p-8 lg:p-10 shadow-sm">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           {/* Left text */}
           <motion.div
-            className="lg:col-span-7 space-y-5 sm:space-y-6 order-2 lg:order-1 text-center lg:text-left lg:pt-4"
+            className="lg:col-span-7 space-y-4 sm:space-y-5 order-2 lg:order-1 text-center lg:text-left"
             initial="hidden"
             animate="show"
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}
@@ -120,17 +144,32 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               <span>Full-Stack Developer • Available for New Opportunities</span>
             </motion.div>
 
-            <motion.div variants={heroItem}>
-              <h1 className="text-4xl xs:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-[1.05]">
-                Abdul{" "}
-                <span className="bg-gradient-to-r from-sky-600 via-violet-600 to-rose-500 dark:from-sky-300 dark:via-violet-300 dark:to-rose-300 bg-clip-text text-transparent">
-                  Sami
-                </span>
+            <div>
+              {/* Name types in letter by letter from the left */}
+              <h1
+                aria-label="Abdul Sami"
+                className="text-4xl xs:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-[1.05]"
+              >
+                {"Abdul Sami".split("").map((ch, i) => (
+                  <motion.span
+                    key={i}
+                    aria-hidden
+                    className="inline-block"
+                    initial={{ opacity: 0, x: -40, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.5, delay: 0.3 + i * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    {ch === " " ? " " : ch}
+                  </motion.span>
+                ))}
               </h1>
-              <h2 className="text-lg xs:text-xl sm:text-2xl font-bold text-muted-foreground mt-2">
+              <motion.h2
+                variants={heroItem}
+                className="text-lg xs:text-xl sm:text-2xl font-bold text-muted-foreground mt-2"
+              >
                 {t("hero.role")} (MERN & PERN Stack)
-              </h2>
-            </motion.div>
+              </motion.h2>
+            </div>
 
             <motion.p
               variants={heroItem}
@@ -158,6 +197,29 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </button>
             </motion.div>
+
+            {/* Social links */}
+            <motion.div
+              variants={heroItem}
+              className="flex items-center justify-center lg:justify-start gap-2.5"
+            >
+              <span className="text-xs font-semibold text-muted-foreground mr-1">Find me on</span>
+              {socials.map((s) => (
+                <motion.a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  title={s.label}
+                  whileHover={{ y: -3, scale: 1.08 }}
+                  whileTap={{ scale: 0.92 }}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.className}`}
+                >
+                  {s.icon}
+                </motion.a>
+              ))}
+            </motion.div>
           </motion.div>
 
           {/* Right: portrait */}
@@ -167,7 +229,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
           >
-            <div className="relative w-full max-w-[240px] xs:max-w-[280px] sm:max-w-[340px] lg:max-w-[380px]">
+            <div className="relative w-full max-w-[220px] xs:max-w-[260px] sm:max-w-[300px] lg:max-w-[340px]">
               <div
                 aria-hidden
                 className="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-sky-400/40 via-violet-400/30 to-rose-400/40 blur-2xl animate-float"
@@ -191,7 +253,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       <Stagger className="grid grid-cols-1 xs:grid-cols-3 gap-3 sm:gap-4">
         {stats.map((s) => (
           <StaggerItem key={s.unit}>
-            <div className="hover-lift h-full bg-card border border-border rounded-2xl p-4 sm:p-6 shadow-xs space-y-2">
+            <div className="hover-lift h-full bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-1.5">
               <div className="flex items-center justify-between text-muted-foreground gap-2">
                 <span className="text-[11px] sm:text-xs font-semibold">{s.label}</span>
                 <div className="p-2 rounded-xl bg-primary/10 text-primary">{s.icon}</div>
@@ -207,9 +269,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       </Stagger>
 
       {/* 3. About + languages */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         <Reveal className="lg:col-span-8" direction="right">
-          <div className="hover-lift h-full bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xs space-y-4">
+          <div className="hover-lift h-full bg-card border border-border rounded-3xl p-5 sm:p-6 shadow-xs space-y-3">
             <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-primary" />
               <span>{t("about.title")}</span>
@@ -230,7 +292,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </Reveal>
 
         <Reveal className="lg:col-span-4" direction="left" delay={0.1}>
-          <div className="hover-lift h-full bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xs space-y-5">
+          <div className="hover-lift h-full bg-card border border-border rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
             <div>
               <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-3">
                 <Globe2 className="w-4 h-4 text-primary" />

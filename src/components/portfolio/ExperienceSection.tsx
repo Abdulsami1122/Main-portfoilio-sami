@@ -53,14 +53,14 @@ export const ExperienceSection: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="space-y-4 sm:space-y-5">
       <Reveal>
-        <div className="pb-6 border-b border-border text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
+        <div className="pb-4 sm:pb-5 border-b border-border text-center sm:text-left">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
             <Briefcase className="w-3.5 h-3.5" />
             <span>Career Timeline</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             {t("exp.title")}
           </h2>
           <p className="text-muted-foreground text-sm max-w-xl mt-2 mx-auto sm:mx-0">
@@ -79,7 +79,7 @@ export const ExperienceSection: React.FC = () => {
           className="absolute left-[9px] sm:left-[15px] top-2 bottom-2 w-0.5 bg-primary origin-top"
         />
 
-        <div className="space-y-5 sm:space-y-6">
+        <div className="space-y-4 sm:space-y-5">
           {experiences.map((exp, index) => (
             <motion.div
               key={index}
@@ -99,7 +99,7 @@ export const ExperienceSection: React.FC = () => {
                 className="absolute -left-7 sm:-left-10 top-6 w-5 h-5 sm:w-[30px] sm:h-[30px] rounded-full bg-card border-4 border-primary shadow-sm"
               />
 
-              <div className="hover-lift bg-card border border-border rounded-2xl p-5 sm:p-7 shadow-xs space-y-4">
+              <div className="hover-lift bg-card border border-border rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/80">
                   <div className="flex items-center gap-2">
                     <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] sm:text-xs font-bold font-mono">

@@ -200,16 +200,16 @@ export const SkillsProficiency: React.FC = () => {
     : skills.filter((s) => s.category.toLowerCase() === activeCategory.toLowerCase());
 
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header & Category Filters */}
       <Reveal>
-      <div className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6 pb-6 border-b border-border text-center md:text-left">
+      <div className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6 pb-4 sm:pb-5 border-b border-border text-center md:text-left">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
             <Zap className="w-3.5 h-3.5" />
             <span>Technical Proficiency & Competency</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             {t("skills.title")}
           </h2>
           <p className="text-muted-foreground text-sm max-w-xl mt-2">
@@ -356,7 +356,7 @@ export const SkillsProficiency: React.FC = () => {
       </div>
 
       {/* Education Credentials Section */}
-      <div className="pt-6 space-y-6">
+      <div className="pt-2 space-y-4">
         <Reveal className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
             <GraduationCap className="w-5 h-5" />

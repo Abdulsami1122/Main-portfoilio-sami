@@ -134,16 +134,16 @@ export const ProjectsCarousel: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-5 sm:space-y-6">
       {/* Section Header */}
       <Reveal>
-      <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 pb-6 border-b border-border text-center sm:text-left">
+      <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 pb-4 sm:pb-5 border-b border-border text-center sm:text-left">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
             <Layers className="w-3.5 h-3.5" />
             <span>Featured Production Showcase</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             {t("work.title")}
           </h2>
           <p className="text-muted-foreground text-sm max-w-xl mt-2">
@@ -191,7 +191,7 @@ export const ProjectsCarousel: React.FC = () => {
 
       {/* Main Interactive Carousel Display */}
       <Reveal scale delay={0.05}>
-      <div ref={carouselRef} className="bg-card border border-border rounded-3xl p-4 sm:p-8 shadow-sm overflow-hidden">
+      <div ref={carouselRef} className="bg-card border border-border rounded-3xl p-4 sm:p-6 shadow-sm overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentProject.id}

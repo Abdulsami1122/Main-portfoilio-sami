@@ -19,7 +19,7 @@ export const dictionaries = {
     // Door Overlay
     "welcome.title": "Welcome To My",
     "welcome.portfolio": "Portfolio",
-    "welcome.open": "Open Portfolios",
+    "welcome.open": "Enter Portfolio",
 
     // Header
     "resume.download": "Download CV",
@@ -72,7 +72,7 @@ export const dictionaries = {
     // Door Overlay
     "welcome.title": "أهلاً بكم في",
     "welcome.portfolio": "ملفي الشخصي",
-    "welcome.open": "فتح الملفات",
+    "welcome.open": "ادخل إلى الملف",
 
     // Header
     "resume.download": "تنزيل السيرة الذاتية",

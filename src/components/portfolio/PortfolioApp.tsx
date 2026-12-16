@@ -32,7 +32,7 @@ const SectionBand: React.FC<{
     id={`section-${id}`}
     aria-label={id}
     className={`section-band ${SECTION_TONE[id]} relative overflow-hidden scroll-mt-14 ${
-      first ? "pt-20 sm:pt-28 pb-14 sm:pb-20" : "py-14 sm:py-20 lg:py-24"
+      first ? "pt-18 sm:pt-22 pb-8 sm:pb-12" : "py-10 sm:py-14 lg:py-16"
     }`}
   >
     {/* Decorative floating blobs */}

@@ -77,15 +77,15 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
       <Reveal>
-      <div className="pb-6 border-b border-border text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
+      <div className="pb-4 sm:pb-5 border-b border-border text-center sm:text-left">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
           <MessageSquare className="w-3.5 h-3.5" />
           <span>Get In Touch</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
           {t("contact.title")}
         </h2>
         <p className="text-muted-foreground text-sm max-w-xl mt-2 mx-auto sm:mx-0">
@@ -94,10 +94,10 @@ export const ContactSection: React.FC = () => {
       </div>
       </Reveal>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         {/* Form Card */}
         <Reveal direction="right" className="lg:col-span-8">
-        <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xs">
+        <div className="bg-card border border-border rounded-3xl p-5 sm:p-6 shadow-xs">
           <form onSubmit={handleSubmit} className="space-y-5">
             {submitted && (
               <motion.div
@@ -201,7 +201,7 @@ export const ContactSection: React.FC = () => {
 
         {/* Channels Information Card */}
         <Reveal direction="left" delay={0.1} className="lg:col-span-4">
-        <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xs space-y-5">
+        <div className="bg-card border border-border rounded-3xl p-5 sm:p-6 shadow-xs space-y-5">
           <h3 className="text-lg font-bold text-foreground">
             Direct Reach & Socials
           </h3>
