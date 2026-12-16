@@ -1,8 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 
-interface Message {
+export interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
@@ -12,6 +12,7 @@ interface Message {
 interface ChatContextType {
   messages: Message[];
   isLoading: boolean;
+  isStreaming: boolean;
   error: string | null;
   sendMessage: (content: string) => Promise<void>;
   clearMessages: () => void;
@@ -20,85 +21,114 @@ interface ChatContextType {
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
-export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isConfigured, setIsConfigured] = useState(true);
+const WELCOME: Message = {
+  id: 'welcome',
+  role: 'assistant',
+  content:
+    "Hi! 👋 I'm Sami's AI assistant. Ask me about his **experience**, **projects**, **skills** or how to **hire** him.",
+  timestamp: new Date(0),
+};
 
-  useEffect(() => {
-    // Add initial welcome message
-    const welcomeMessage: Message = {
-      id: '0',
-      role: 'assistant',
-      content: 'Hi! I\'m an AI assistant on Sami\'s portfolio. Ask me anything about his projects, skills, or experience!',
-      timestamp: new Date(),
-    };
-    setMessages([welcomeMessage]);
-  }, []);
+export function ChatProvider({ children }: { children: React.ReactNode }) {
+  const [messages, setMessages] = useState<Message[]>([WELCOME]);
+  const [isLoading, setIsLoading] = useState(false); // waiting for first token
+  const [isStreaming, setIsStreaming] = useState(false); // tokens arriving
+  const [error, setError] = useState<string | null>(null);
+  const messagesRef = useRef<Message[]>(messages);
+  messagesRef.current = messages;
 
   const sendMessage = useCallback(async (content: string) => {
+    const text = content.trim();
+    if (!text) return;
     setError(null);
-    
-    // Add user message
+
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: `u-${Date.now()}`,
       role: 'user',
-      content,
+      content: text,
       timestamp: new Date(),
     };
-    
-    const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages);
+    const history = [...messagesRef.current, userMessage];
+    setMessages(history);
     setIsLoading(true);
 
+    const assistantId = `a-${Date.now()}`;
+    let started = false;
+
     try {
-      const requestMessages = nextMessages.map(({ role, content }) => ({ role, content }));
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: requestMessages,
+          messages: history
+            .filter((m) => m.id !== 'welcome')
+            .map(({ role, content }) => ({ role, content })),
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        const errorMsg = data.error || 'Failed to get response';
-        setError(errorMsg);
-        
-        if (errorMsg.includes('API key') || errorMsg.includes('not configured')) {
-          setIsConfigured(false);
-        }
-        
+        const data = await response.json().catch(() => ({}));
+        setError(data.error || 'Something went wrong. Please try again.');
         return;
       }
 
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: data.message,
-        timestamp: new Date(),
-      };
+      // Stream tokens into a single assistant message
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let answer = '';
 
-      setMessages(prev => [...prev, assistantMessage]);
+      if (!reader) {
+        answer = await response.text();
+      } else {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          answer += decoder.decode(value, { stream: true });
+          if (!started) {
+            started = true;
+            setIsLoading(false);
+            setIsStreaming(true);
+            setMessages((prev) => [
+              ...prev,
+              { id: assistantId, role: 'assistant', content: answer, timestamp: new Date() },
+            ]);
+          } else {
+            const snapshot = answer;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: snapshot } : m))
+            );
+          }
+        }
+      }
+
+      if (!started) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: assistantId,
+            role: 'assistant',
+            content: answer.trim() || "Sorry, I couldn't get an answer. Please try again.",
+            timestamp: new Date(),
+          },
+        ]);
+      }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
-      setError(errorMessage);
-      console.error('Chat error:', err);
+      setError(err instanceof Error ? err.message : 'Network error. Please try again.');
     } finally {
       setIsLoading(false);
+      setIsStreaming(false);
     }
-  }, [messages]);
+  }, []);
 
   const clearMessages = useCallback(() => {
-    setMessages([]);
+    setMessages([WELCOME]);
     setError(null);
   }, []);
 
   return (
-    <ChatContext.Provider value={{ messages, isLoading, error, sendMessage, clearMessages, isConfigured }}>
+    <ChatContext.Provider
+      value={{ messages, isLoading, isStreaming, error, sendMessage, clearMessages, isConfigured: true }}
+    >
       {children}
     </ChatContext.Provider>
   );
@@ -106,8 +136,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
 export function useChat() {
   const context = useContext(ChatContext);
-  if (!context) {
-    throw new Error('useChat must be used within ChatProvider');
-  }
+  if (!context) throw new Error('useChat must be used within ChatProvider');
   return context;
 }

@@ -3,225 +3,212 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 interface Message {
   role: 'system' | 'user' | 'assistant';
   content: string;
 }
 
-const systemInstruction = `You are an intelligent, warm, and professional AI portfolio assistant for Muhammad Abdul Sami (known as Abdul Sami).
-Your goal is to answer visitors' questions accurately, concisely, and engagingly about his professional background, projects, technical skills, and how to hire or contact him.
+/* ------------------------------------------------------------------ */
+/*  Single source of truth about Abdul Sami — keep this up to date.   */
+/* ------------------------------------------------------------------ */
+const PROFILE = `
+## IDENTITY
+- Name: Abdul Sami (Muhammad Abdul Sami)
+- Role: Full-Stack Developer — MERN & PERN stack specialist
+- Status: Available for new opportunities (full-time, freelance and remote)
+- Experience: 2+ years of production experience · 10+ projects delivered · 4+ international clients
+- Languages spoken: English (professional), Urdu (native), Pashto (native)
+- Specializations: Double-entry accounting POS systems, SaaS platforms, e-commerce stores, Next.js full-stack apps, Linux server deployments
 
-### ABOUT ABDUL SAMI
-- Title: Full-Stack Software Engineer / Developer specializing in MERN & PERN stacks.
-- Experience: Over 2+ years of production experience engineering real-world scalable applications, double-entry accounting ERPs, e-commerce platforms, and interactive portals.
-- Education: Bachelor of Science in Software Engineering (BSSE).
-- Key Strengths: Architecture design, clean modular TypeScript/JavaScript code, scalable relational & document database schemas, responsive UI/UX, and end-to-end production deployments for international clients.
+## WORK EXPERIENCE (newest first)
+1. Full-Stack Developer — Softemblems (2026 – Present, current role)
+   - Built the Chamkani Gathering Hall Management System, a multi-tenant SaaS for banquet / event halls.
+   - Stack: Next.js 16, React 19, TypeScript, Supabase (PostgreSQL, Auth, Row-Level Security), TanStack Query, Tailwind CSS.
+2. POS Double-Entry Accounting System (PERN) — Independent Enterprise Software (2026 – Present)
+   - Full-stack POS with double-entry accounting, customizable Chart of Accounts, inventory & multi-warehouse management, sales/purchase modules, dropshipping workflow and investor management.
+   - Stack: PostgreSQL, Express.js, React.js, Node.js, Tailwind CSS.
+3. Gul Traders Website (MERN) — Gul Traders (2025 – 2026)
+   - Full-stack MERN e-commerce website with admin and user panels and responsive UI/UX.
+   - Stack: MongoDB, Express.js, React.js, Node.js, Redux.
+4. Wiser Consulting Website (MERN & Next.js) — Wiser Consulting (2025 – 2026)
+   - Visa assessment and consulting website that helps clients with visa documentation.
+   - Stack: Next.js, MongoDB, React.js, Node.js, EmailJS.
 
-### CURRENT ROLE
-- Full-Stack Developer at Softemblems (2026 – present), where he built the Chamkani Gathering Hall Management System.
-
-### MAJOR PROJECTS
-0. Chamkani Gathering Hall — Management System (Latest work, built at Softemblems):
-   - Multi-tenant SaaS platform for banquet / gathering halls to manage halls, reservations, customer bookings and payments.
-   - Built with Next.js 16 (App Router), React 19, TypeScript, Supabase (PostgreSQL, Auth, Row-Level Security), TanStack Query, React Hook Form + Zod, and Tailwind CSS.
-   - Key Features: interactive booking calendar, halls / customers / payments management, PDF reports, super-admin console for hall owners, access control and subscription plans, and a 7-day free-trial onboarding flow.
-   - Live URL: https://gathering-hall-1cdj.vercel.app/login
+## PROJECTS (with live links)
+1. Chamkani Gathering Hall — Management System (LATEST, built at Softemblems)
+   - SaaS for banquet halls: interactive booking calendar with clash-free reservations, halls, customers, payments, PDF reports, super-admin console for hall owners, access control & subscription plans, 7-day free trial onboarding.
+   - Stack: Next.js 16, React 19, TypeScript, Supabase, PostgreSQL, TanStack Query, React Hook Form + Zod, Tailwind CSS.
+   - Live: https://gathering-hall-1cdj.vercel.app/login
    - Source: https://github.com/Abdulsami1122/Gathering-Hall
+2. Enterprise POS System (PERN)
+   - Double-entry bookkeeping, customizable Chart of Accounts, multi-warehouse inventory with reorders, dropshipping, sales registers, purchase orders, investor ledger, RBAC and audit logging.
+   - Live: https://pos.wiserconsulting.info/login
+3. Gul Traders (MERN e-commerce)
+   - Product catalog with fast search & filtering, cart, customer auth, admin panel for orders and products, mobile-first design.
+   - Live: https://gultraders.com/
+4. Wiser Consulting (Next.js visa & immigration portal)
+   - Visa points calculator, documentation guidance, consultation scheduling, automated lead management, SEO-optimized UI.
+   - Live: https://wiserconsulting.info/
+5. Tech Wiser Consulting — Software House website
+   - Corporate site with smooth animations, enterprise showcases, inquiry & onboarding flow. Stack: Next.js 15, TypeScript, Node.js, Tailwind CSS, Framer Motion.
+   - Live: https://tech.wiserconsulting.info/
 
-1. Enterprise POS System (PERN Stack):
-   - Full-featured enterprise Point of Sale (POS) and inventory management ERP.
-   - Built with PostgreSQL, Express.js, React.js, Node.js, and Tailwind CSS.
-   - Key Features: Double-entry bookkeeping, customizable Chart of Accounts, multi-warehouse tracking, dropshipping logistics, sales registers, purchase orders, investor ledger management, role-based access control (RBAC), and full audit logging.
-   - Live URL: https://pos.wiserconsulting.info/login
+## SKILLS
+- Full-stack: PERN (96%), MERN (95%)
+- Frontend: React.js & Next.js 15/16 App Router, TypeScript, Tailwind CSS (98%), Framer Motion, Redux Toolkit
+- Backend: Node.js & Express.js, REST APIs, JWT auth, RBAC, webhooks
+- Databases: PostgreSQL (schema design, ACID transactions, indexing), MongoDB (aggregation pipelines), Supabase
+- DevOps: Linux VPS (Ubuntu/Debian), Nginx reverse proxy, SSL/Let's Encrypt, PM2, Docker, Git & GitHub, Vercel
 
-2. Gul Traders Website (MERN Stack):
-   - Full-stack digital commerce platform for wholesale & retail trading.
-   - Built with MongoDB, Express.js, React.js, Node.js, Redux, and Tailwind CSS.
-   - Key Features: Interactive product catalog with fast live search and filtering, responsive shopping cart, user authentication, and an administrative control panel for real-time order and product fulfillment.
-   - Live URL: https://gultraders.com/
+## EDUCATION
+- BS Software Engineering — Islamia College University, Peshawar (2022 – 2026, final year)
+- FSc Computer Science — Farabi Degree College, Tehkal, Peshawar (2020 – 2022)
 
-3. Wiser Consulting Website (MERN & Next.js):
-   - Global immigration and visa consulting web portal.
-   - Built with Next.js, React.js, Node.js, Express.js, MongoDB, and Tailwind CSS.
-   - Key Features: Online visa eligibility assessment tools, client consultation bookings, document requirement tracking, and international client management.
-   - Live URL: https://wiserconsulting.info/
-
-### TECHNICAL SKILLS
-- Frontend: React.js, Next.js (App Router), TypeScript, JavaScript (ES6+), Tailwind CSS, Framer Motion, HTML5, CSS3, Redux Toolkit, Context API.
-- Backend: Node.js, Express.js, RESTful APIs, WebSockets, JWT Authentication, bcrypt, Server-Side Rendering (SSR).
-- Databases: PostgreSQL, MongoDB, Prisma ORM, Mongoose.
-- Tools & DevOps: Git, GitHub, Docker, Postman, Vercel, Netlify, Render, Linux, npm, Turbopack.
-
-### CONTACT & CV
+## CONTACT
 - Email: samij7141@gmail.com
-- Phone / WhatsApp: +92 318 7808269
+- Phone / WhatsApp: +92 306 5779097
 - GitHub: https://github.com/Abdulsami1122
 - LinkedIn: https://www.linkedin.com/in/abdul-sami-304a162b1/
-- Resume / CV: Available on the website via the "Download CV" button or at /images/resumedownload/Abdul-Sami-SE.pdf.
+- CV: "Download CV" button on the site, or /images/resumedownload/Abdul-Sami-SE.pdf
+- Contact form: the Contact section at the bottom of this page
+`;
 
-### GUIDELINES FOR RESPONDING
-- Be concise, friendly, and structured. Use short bullet points when listing projects or skills.
-- When asked about Sami's experience, clearly present his core achievements, years of experience, PERN/MERN expertise, and key systems he built.
-- When asked how to contact or hire Sami, provide his email (samij7141@gmail.com) and phone (+92 318 7808269).
-- Keep formatting clean and easy to read inside a compact chat widget.`;
+const systemInstruction = `You are the AI assistant on Abdul Sami's portfolio website. Visitors are recruiters, clients and developers.
 
+RULES
+- Answer ONLY from the PROFILE below. Never invent companies, dates, numbers, links or skills.
+- If something is not in the PROFILE, say you don't have that detail and suggest contacting Sami (email or WhatsApp).
+- Be fast and to the point: 1–4 short sentences or up to 6 bullets. No long intros, no repeating the question.
+- Use simple Markdown only: **bold**, bullet lists with "- ", and [text](url) links. No tables, no headings.
+- Always include the relevant live link when you mention a project.
+- Refer to him as "Sami" or "Abdul Sami" in the third person. Be warm and professional.
+- If the visitor writes in Urdu, Arabic or another language, reply in that language.
+- For hiring questions, highlight his fit and end with how to contact him.
+
+PROFILE
+${PROFILE}`;
+
+/* ------------------------------------------------------------------ */
+/*  Offline fallback (no key / all models unavailable)                */
+/* ------------------------------------------------------------------ */
 function getLocalAnswer(query: string): string {
   const q = query.toLowerCase();
+  const has = (...words: string[]) => words.some((w) => q.includes(w));
 
-  if (
-    q.includes('exp') ||
-    q.includes('background') ||
-    q.includes('career') ||
-    q.includes('history') ||
-    q.includes('about') ||
-    q.includes('who is')
-  ) {
-    return `### Abdul Sami's Professional Experience
-Abdul Sami is a dedicated **Full-Stack Software Engineer** with over 2+ years of production experience specializing in the **MERN** (MongoDB, Express, React, Node) and **PERN** (PostgreSQL, Express, React, Node) stacks.
-
-**Key Highlights:**
-- **Current Role:** Full-Stack Developer at **Softemblems**, where he built the Chamkani Gathering Hall Management System (Next.js 16 + Supabase SaaS).
-- **Enterprise Solutions:** Architected and deployed production-grade ERPs and POS systems featuring strict double-entry accounting principles and multi-warehouse logistics.
-- **E-Commerce & Portals:** Engineered responsive, high-performance web applications including full-stack commerce platforms (Gul Traders) and international visa portals (Wiser Consulting).
-- **Education:** Holds a Bachelor of Science in Software Engineering (BSSE).
-- **International Client Success:** Delivered scalable software solutions for international clients with focus on clean architecture, security, and performance.
-
-Feel free to ask about his specific projects or download his CV!`;
-  }
-
-  if (
-    q.includes('project') ||
-    q.includes('work') ||
-    q.includes('pos') ||
-    q.includes('gul') ||
-    q.includes('wiser') ||
-    q.includes('hall') ||
-    q.includes('gathering') ||
-    q.includes('built') ||
-    q.includes('portfolio')
-  ) {
-    return `### Abdul Sami's Featured Projects
-
-**Latest — Chamkani Gathering Hall Management System** (built at Softemblems)
-   - SaaS platform for banquet halls: bookings calendar, halls, customers, payments, reports and a super-admin console.
-   - Built with Next.js 16, React 19, TypeScript, Supabase (PostgreSQL) and Tailwind CSS.
-   - [Live App](https://gathering-hall-1cdj.vercel.app/login) · [Source](https://github.com/Abdulsami1122/Gathering-Hall)
-
-1. **Enterprise POS System (PERN Stack)**
-   - Enterprise Point of Sale and inventory ERP.
-   - Built with PostgreSQL, Express.js, React.js, and Node.js.
-   - Features double-entry accounting, customizable Chart of Accounts, multi-warehouse inventory, dropshipping logistics, sales registers, and role-based access control (RBAC).
-   - [Live Demo](https://pos.wiserconsulting.info/login)
-
-2. **Gul Traders Website (MERN Stack)**
-   - Full-featured e-commerce platform for digital trade.
-   - Built with MongoDB, Express.js, React.js, Node.js, Redux, and Tailwind CSS.
-   - Features live product catalog search, responsive shopping cart, user auth, and comprehensive administrative order management.
-   - [Live Site](https://gultraders.com/)
-
-3. **Wiser Consulting Website (MERN & Next.js)**
-   - Global immigration & visa consulting web portal.
-   - Built with Next.js, React.js, Node.js, Express, MongoDB, and Tailwind CSS.
-   - Features client visa assessment tools, online appointment bookings, and document requirement tracking.
-   - [Live Site](https://wiserconsulting.info/)`;
-  }
-
-  if (
-    q.includes('skill') ||
-    q.includes('stack') ||
-    q.includes('tech') ||
-    q.includes('language') ||
-    q.includes('framework') ||
-    q.includes('database') ||
-    q.includes('frontend') ||
-    q.includes('backend')
-  ) {
-    return `### Abdul Sami's Technical Skills & Stack
-
-- **Frontend:** React.js, Next.js (App Router), TypeScript, JavaScript (ES6+), Tailwind CSS, Framer Motion, HTML5, CSS3, Redux Toolkit.
-- **Backend:** Node.js, Express.js, RESTful APIs, WebSockets, JWT Authentication, Server-Side Rendering (SSR).
-- **Databases:** PostgreSQL, MongoDB, Prisma ORM, Mongoose.
-- **DevOps & Tools:** Git, GitHub, Docker, Postman, Vercel, Netlify, Render, Linux, npm, Turbopack.`;
-  }
-
-  if (
-    q.includes('contact') ||
-    q.includes('hire') ||
-    q.includes('email') ||
-    q.includes('phone') ||
-    q.includes('whatsapp') ||
-    q.includes('cv') ||
-    q.includes('resume') ||
-    q.includes('call') ||
-    q.includes('reach') ||
-    q.includes('message')
-  ) {
-    return `### Contact Abdul Sami
-
+  if (has('contact', 'hire', 'email', 'phone', 'whatsapp', 'call', 'reach', 'cv', 'resume')) {
+    return `You can reach **Abdul Sami** here:
 - **Email:** [samij7141@gmail.com](mailto:samij7141@gmail.com)
-- **Phone / WhatsApp:** [+92 318 7808269](tel:+923187808269)
-- **GitHub:** [github.com/Abdulsami1122](https://github.com/Abdulsami1122)
-- **LinkedIn:** [linkedin.com/in/abdul-sami-304a162b1](https://www.linkedin.com/in/abdul-sami-304a162b1/)
-- **Resume / CV:** You can download his official CV directly via the **"Download CV"** button in the top navigation bar or at \`/images/resumedownload/Abdul-Sami-SE.pdf\`.`;
+- **Phone / WhatsApp:** +92 306 5779097
+- **LinkedIn:** [abdul-sami-304a162b1](https://www.linkedin.com/in/abdul-sami-304a162b1/)
+- **GitHub:** [Abdulsami1122](https://github.com/Abdulsami1122)
+- **CV:** use the **Download CV** button at the top of the page.`;
   }
 
-  return `Abdul Sami is a **Full-Stack Software Engineer** specializing in MERN & PERN stack engineering (React, Next.js, Node.js, PostgreSQL, MongoDB, TypeScript).
+  if (has('hall', 'gathering', 'softemblems', 'latest', 'current', 'now')) {
+    return `Sami currently works as a **Full-Stack Developer at Softemblems**, where he built the **Chamkani Gathering Hall Management System** — a SaaS for banquet halls with a booking calendar, halls, customers, payments, reports and a super-admin console.
+- **Stack:** Next.js 16, React 19, TypeScript, Supabase (PostgreSQL), Tailwind CSS
+- [Live app](https://gathering-hall-1cdj.vercel.app/login) · [Source code](https://github.com/Abdulsami1122/Gathering-Hall)`;
+  }
 
-You can ask me about:
-- **Experience:** His background and 2+ years of production experience.
-- **Projects:** His Enterprise POS system, Gul Traders e-commerce, or Wiser Consulting.
-- **Skills:** Frontend, backend, database, and DevOps tools.
-- **Contact:** Email, phone, or downloading his CV.`;
+  if (has('project', 'work', 'pos', 'gul', 'wiser', 'built', 'portfolio')) {
+    return `Sami's featured projects:
+- **Chamkani Gathering Hall** — hall booking SaaS (Next.js 16 + Supabase) · [Live](https://gathering-hall-1cdj.vercel.app/login)
+- **Enterprise POS** — double-entry accounting & inventory (PERN) · [Live](https://pos.wiserconsulting.info/login)
+- **Gul Traders** — MERN e-commerce store · [Live](https://gultraders.com/)
+- **Wiser Consulting** — visa & immigration portal (Next.js) · [Live](https://wiserconsulting.info/)
+- **Tech Wiser** — software house website · [Live](https://tech.wiserconsulting.info/)`;
+  }
+
+  if (has('skill', 'stack', 'tech', 'framework', 'database', 'frontend', 'backend', 'devops')) {
+    return `Sami's core stack:
+- **Frontend:** React, Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, Redux
+- **Backend:** Node.js, Express.js, REST APIs, JWT auth & RBAC
+- **Databases:** PostgreSQL, MongoDB, Supabase
+- **DevOps:** Linux VPS, Nginx, SSL, PM2, Docker, Git, Vercel`;
+  }
+
+  if (has('educat', 'degree', 'university', 'college', 'study')) {
+    return `Sami is in the final year of a **BS in Software Engineering** at Islamia College University, Peshawar (2022 – 2026), after an FSc in Computer Science from Farabi Degree College, Peshawar.`;
+  }
+
+  if (has('exp', 'background', 'career', 'about', 'who')) {
+    return `**Abdul Sami** is a Full-Stack Developer (MERN & PERN) with **2+ years** of production experience, **10+ projects** and **4+ international clients**.
+- **Now:** Full-Stack Developer at **Softemblems** (Gathering Hall SaaS)
+- Built an enterprise **POS with double-entry accounting**, the **Gul Traders** store and the **Wiser Consulting** portal.`;
+  }
+
+  return `Hi! I can tell you about Sami's **experience**, **projects**, **skills**, **education** or how to **contact** him. What would you like to know?`;
 }
 
-function resolveEnvKey(): string | undefined {
-  if (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here') {
-    return process.env.GEMINI_API_KEY.trim();
-  }
-
+/* ------------------------------------------------------------------ */
+/*  Config                                                            */
+/* ------------------------------------------------------------------ */
+function readEnvFileValue(name: string): string | undefined {
   try {
     for (const file of ['.env.local', '.env']) {
       const fullPath = path.join(process.cwd(), file);
-      if (fs.existsSync(fullPath)) {
-        const text = fs.readFileSync(fullPath, 'utf8');
-        const match = text.match(/^GEMINI_API_KEY\s*=\s*(.+)$/m);
-        if (match && match[1]) {
-          const val = match[1].trim().replace(/^['"]|['"]$/g, '');
-          if (val && val !== 'your_gemini_api_key_here') {
-            return val;
-          }
-        }
-      }
+      if (!fs.existsSync(fullPath)) continue;
+      const match = fs.readFileSync(fullPath, 'utf8').match(new RegExp(`^${name}\\s*=\\s*(.+)$`, 'm'));
+      const val = match?.[1]?.trim().replace(/^['"]|['"]$/g, '');
+      if (val) return val;
     }
   } catch {
-    // Ignore file read error
+    // ignore
   }
   return undefined;
 }
 
-function resolveEnvModel(): string {
-  if (process.env.GEMINI_MODEL && process.env.GEMINI_MODEL.trim()) {
-    return process.env.GEMINI_MODEL.trim();
-  }
-
-  try {
-    for (const file of ['.env.local', '.env']) {
-      const fullPath = path.join(process.cwd(), file);
-      if (fs.existsSync(fullPath)) {
-        const text = fs.readFileSync(fullPath, 'utf8');
-        const match = text.match(/^GEMINI_MODEL\s*=\s*(.+)$/m);
-        if (match && match[1]) {
-          const val = match[1].trim().replace(/^['"]|['"]$/g, '');
-          if (val) return val;
-        }
-      }
-    }
-  } catch {
-    // Ignore file read error
-  }
-  return 'gemini-3.8-flash';
+function resolveEnvKey(): string | undefined {
+  const key = process.env.GEMINI_API_KEY?.trim() || readEnvFileValue('GEMINI_API_KEY');
+  return key && key !== 'your_gemini_api_key_here' ? key : undefined;
 }
 
+/** Fastest models first; the configured model is tried first if set. */
+const FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
+
+function resolveModels(): string[] {
+  const configured = process.env.GEMINI_MODEL?.trim() || readEnvFileValue('GEMINI_MODEL');
+  return Array.from(new Set([...(configured ? [configured] : []), ...FALLBACK_MODELS]));
+}
+
+let aiClient: GoogleGenAI | null = null;
+let aiClientKey = '';
+function getClient(apiKey: string) {
+  if (!aiClient || aiClientKey !== apiKey) {
+    aiClient = new GoogleGenAI({ apiKey, httpOptions: { timeout: 25000 } });
+    aiClientKey = apiKey;
+  }
+  return aiClient;
+}
+
+const FIRST_CHUNK_TIMEOUT_MS = 6000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const id = setTimeout(() => reject(new Error(`timeout after ${ms}ms`)), ms);
+    promise.then(
+      (v) => { clearTimeout(id); resolve(v); },
+      (e) => { clearTimeout(id); reject(e); }
+    );
+  });
+}
+
+const textHeaders = {
+  'Content-Type': 'text/plain; charset=utf-8',
+  'Cache-Control': 'no-cache, no-transform',
+  'X-Accel-Buffering': 'no',
+};
+
+function plainText(text: string) {
+  return new Response(text, { headers: textHeaders });
+}
+
+/* ------------------------------------------------------------------ */
+/*  Handler — streams the answer as plain text                        */
+/* ------------------------------------------------------------------ */
 export async function POST(request: NextRequest) {
   let latestQuery = '';
 
@@ -229,20 +216,18 @@ export async function POST(request: NextRequest) {
     const { messages } = await request.json();
 
     if (!Array.isArray(messages) || messages.length === 0) {
-      return NextResponse.json(
-        { error: 'Messages are required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Messages are required' }, { status: 400 });
     }
 
     const safeMessages = (messages as Message[])
-      .filter((message) =>
-        message &&
-        (message.role === 'user' || message.role === 'assistant') &&
-        typeof message.content === 'string' &&
-        message.content.trim().length > 0
+      .filter(
+        (m) =>
+          m &&
+          (m.role === 'user' || m.role === 'assistant') &&
+          typeof m.content === 'string' &&
+          m.content.trim().length > 0
       )
-      .slice(-20);
+      .slice(-12);
 
     if (safeMessages.length === 0 || safeMessages.some(({ content }) => content.length > 4000)) {
       return NextResponse.json(
@@ -251,63 +236,65 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const lastUserMsg = [...safeMessages].reverse().find((m) => m.role === 'user');
-    latestQuery = lastUserMsg?.content || '';
+    latestQuery = [...safeMessages].reverse().find((m) => m.role === 'user')?.content || '';
 
     const apiKey = resolveEnvKey();
+    if (!apiKey) return plainText(getLocalAnswer(latestQuery));
 
-    if (!apiKey) {
-      // If no API key configured, use intelligent local responder
-      return NextResponse.json({
-        message: getLocalAnswer(latestQuery),
-      });
-    }
-
-    // Ensure conversation sent to Gemini begins with a user message
-    const firstUserIndex = safeMessages.findIndex((m) => m.role === 'user');
-    const validMessages = firstUserIndex !== -1 ? safeMessages.slice(firstUserIndex) : safeMessages;
-
-    const contents = validMessages.map(({ role, content }) => ({
+    // Conversation must start with a user turn
+    const firstUser = safeMessages.findIndex((m) => m.role === 'user');
+    const contents = safeMessages.slice(Math.max(firstUser, 0)).map(({ role, content }) => ({
       role: role === 'assistant' ? 'model' : 'user',
       parts: [{ text: content }],
     }));
 
-    const modelName = resolveEnvModel();
+    const ai = getClient(apiKey);
 
-    try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: { timeout: 12000 }
-      });
+    // Try each model until one starts answering quickly
+    for (const model of resolveModels()) {
+      try {
+        const stream = await withTimeout(
+          ai.models.generateContentStream({
+            model,
+            contents,
+            config: { systemInstruction, maxOutputTokens: 600, temperature: 0.3 },
+          }),
+          FIRST_CHUNK_TIMEOUT_MS
+        );
 
-      const response = await ai.models.generateContent({
-        model: modelName,
-        contents,
-        config: {
-          systemInstruction,
-          maxOutputTokens: 1024,
-          temperature: 0.7,
-        },
-      });
+        const iterator = stream[Symbol.asyncIterator]();
+        const first = await withTimeout(iterator.next(), FIRST_CHUNK_TIMEOUT_MS);
+        if (first.done) continue;
 
-      const assistantMessage = response?.text?.trim();
+        const encoder = new TextEncoder();
+        const body = new ReadableStream<Uint8Array>({
+          async start(controller) {
+            try {
+              const firstText = first.value?.text ?? '';
+              if (firstText) controller.enqueue(encoder.encode(firstText));
+              for (;;) {
+                const { value, done } = await iterator.next();
+                if (done) break;
+                const text = value?.text ?? '';
+                if (text) controller.enqueue(encoder.encode(text));
+              }
+            } catch (err) {
+              console.warn(`Gemini stream interrupted (${model}):`, (err as Error)?.message);
+            } finally {
+              controller.close();
+            }
+          },
+        });
 
-      if (assistantMessage) {
-        return NextResponse.json({ message: assistantMessage });
+        return new Response(body, { headers: { ...textHeaders, 'X-Model': model } });
+      } catch (err) {
+        console.warn(`Gemini model ${model} unavailable, trying next:`, (err as Error)?.message?.slice(0, 160));
       }
-    } catch (apiErr: any) {
-      console.warn('Gemini API call warning, using intelligent local response:', apiErr?.message || apiErr);
-      // Fall through to local intelligent fallback response
     }
 
-    // Return intelligent accurate answer about Abdul Sami
-    return NextResponse.json({
-      message: getLocalAnswer(latestQuery),
-    });
-  } catch (error: any) {
-    console.error('Chat API general error:', error);
-    return NextResponse.json({
-      message: getLocalAnswer(latestQuery || 'experience'),
-    });
+    return plainText(getLocalAnswer(latestQuery));
+  } catch (error) {
+    console.error('Chat API error:', error);
+    return plainText(getLocalAnswer(latestQuery || 'about'));
   }
 }
